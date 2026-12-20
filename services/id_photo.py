@@ -40,7 +40,7 @@ SIZE_PRESETS = {
     "korea-visa": (531, 413),
 }
 PAPER_PIXELS = {"6-inch": (1205, 1795), "5-inch": (1051, 1500), "A4": (2479, 3508), "3R": (1051, 1500), "4R": (1205, 1795)}
-CONFIG_VERSION = "hivision-21e59f6-contract-v6-face-catalog"
+CONFIG_VERSION = "hivision-21e59f6-contract-v7-layout-orientation"
 
 MATTING_MODEL_LABELS = {
     "modnet_photographic_portrait_matting": {
@@ -261,6 +261,8 @@ class IdPhotoService:
         if "transparentHd" in requested: variants["transparentHd"] = (transparent_hd, "image/png")
         if "layout" in requested and options.layout.enabled and options.size.mode != "only-background":
             layout_height, layout_width = PAPER_PIXELS[options.layout.paper_size]
+            if options.layout.orientation == "portrait":
+                layout_height, layout_width = layout_width, layout_height
             typography, rotate = generate_layout_array(size[0], size[1], LAYOUT_HEIGHT=layout_height, LAYOUT_WIDTH=layout_width)
             variants["layout"] = (generate_layout_image(standard, typography, rotate, height=size[0], width=size[1], crop_line=options.layout.crop_lines, LAYOUT_HEIGHT=layout_height, LAYOUT_WIDTH=layout_width), normal_mime)
         templates: list[tuple[str, np.ndarray, str]] = []

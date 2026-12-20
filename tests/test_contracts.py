@@ -18,6 +18,17 @@ def test_default_options_round_trip():
     assert payload["size"]["presetId"] == "one-inch"
 
 
+def test_layout_orientation_defaults_to_landscape_and_accepts_portrait():
+    payload = DEFAULT_OPTIONS.model_dump(by_alias=True)
+    payload["layout"].pop("orientation")
+    assert IdPhotoOptions.model_validate(payload).layout.orientation == "landscape"
+    payload["layout"]["orientation"] = "portrait"
+    assert IdPhotoOptions.model_validate(payload).layout.orientation == "portrait"
+    payload["layout"]["orientation"] = "diagonal"
+    with pytest.raises(ValueError):
+        IdPhotoOptions.model_validate(payload)
+
+
 def test_whitening_strength_is_an_integer_iteration_count():
     payload = DEFAULT_OPTIONS.model_dump(by_alias=True)
     payload["beauty"]["whitening"] = 5
