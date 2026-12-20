@@ -72,6 +72,7 @@ class LayoutOptions(ContractModel):
     enabled: bool = True
     paper_size: Literal["6-inch", "5-inch", "A4", "3R", "4R"] = "6-inch"
     crop_lines: bool = False
+    orientation: Literal["landscape", "portrait"] = "landscape"
 
 
 class IdPhotoOptions(ContractModel):
