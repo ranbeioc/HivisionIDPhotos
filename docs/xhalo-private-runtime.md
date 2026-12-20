@@ -138,13 +138,17 @@ Production and must equal the Gateway's `IMAGE_TOOLS_HMAC_SECRET` in the
 
 ## Deployed source provenance
 
-Images on the VPS carry no revision label, so the mapping below is the record.
-It was verified on 2026-11-20 by extracting `/app` from the running containers
-and diffing every Python file against Git (line endings ignored).
+The mapping records immutable runtime images and their source revisions. The
+2026-11-20 baseline was verified by comparing the running containers with Git
+(line endings ignored). On 2026-12-20 the existing verified images received
+only the layout contract and renderer changes, reusing their model layers and
+dependencies. The new images also carry the OCI revision label.
 
 | Running image | Source | Evidence |
 | --- | --- | --- |
-| `xhalo-hivision-production:f994a0a` (`:18092`, since 2026-11-20; adds `rmbg-1.4`) | tag `xhalo-hivision-production-f994a0a` → `f994a0a` (tree identical to `xhalo/main` `81e2422`) | built on the VPS with `--target production --build-arg MODEL_SET=production-default` and an `org.opencontainers.image.revision` label; 23 release-gate/contract tests pass inside the image |
+| `xhalo-hivision-production:30e2791` (`:18092`, since 2026-12-20) | tag `xhalo-hivision-production-30e2791` → `30e2791` (tree identical to merge `d3fe78e`) | offline build from production `f994a0a`; verified both changed files against the previous source; the exact candidate ran real inference and encoded landscape and portrait JPEG layouts at 1795×1205 and 1205×1795 pixels |
+| `xhalo-hivision-preview:befd01f` (`:18090`, since 2026-12-20) | tag `xhalo-hivision-preview-befd01f` → `befd01f` | offline build from preview `f1ec637`; real Preview Gateway generation and signed downloads verified both paper orientations |
+| `xhalo-hivision-production:f994a0a` (rollback; adds `rmbg-1.4`) | tag `xhalo-hivision-production-f994a0a` → `f994a0a` (tree identical to `xhalo/main` `81e2422`) | built on the VPS with `--target production --build-arg MODEL_SET=production-default` and an `org.opencontainers.image.revision` label; 23 release-gate/contract tests pass inside the image |
 | `xhalo-hivision-production:ee6072a` (rollback) | tag `xhalo-hivision-production-ee6072a` → `ee6072a` | 14/14 `api/` + `services/` files identical; restore `.images.production.env.bak-ee6072a-pre-f994a0a` to roll back |
 | `xhalo-image-tools-preview:phase2-20260826-contract2` (`:18091`) and its retag `xhalo-image-tools-production:phase2-20260826-contract2` (`:18093`) | tag `xhalo-image-tools-phase2-20260826-contract2` → `21e59f6` | 15/15 files identical |
 
@@ -155,3 +159,10 @@ older contract1 snapshot (its inpaint mask check accepts any bytes) and is
 When building a new image, add
 `--label org.opencontainers.image.revision=$(git rev-parse HEAD)` and record the
 new tag here.
+
+The layout release rollback env files are
+`/opt/xhalo/hivision-production/.images.production.env.rollback-layout-20261220`
+and `/opt/xhalo/hivision-preview/.env.rollback-layout-20261220`. Restore the
+corresponding image reference and recreate only the compute service. Roll back
+the new web and Gateway release before switching to images without orientation
+support.
